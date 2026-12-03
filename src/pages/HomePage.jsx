@@ -114,18 +114,18 @@ export default function Home() {
     async function loadHomePage() {
       setIsLoading(true);
       try {
-        let data = await api.get("/api/events/featured");
+        let {data} = await api.get("/api/events/featured")
         setFeaturedEvents(data);
       } catch (error) {}
 
       try {
-        let data = await api.get("/api/categories");
+        let {data} = await api.get("/api/categories")
         setCategories(data);
       } catch (error) {}
 
       try {
-        let data = await api.get(
-          "/api/events?limit=8&sort=startDate&order=asc",
+        let {data} = await api.get(
+          "/api/events?limit=8&sort=startDate&order=asc"
         );
         setTrendingEvents(data);
       } catch (error) {}
@@ -231,7 +231,6 @@ export default function Home() {
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
             {categories.map((c, i) => {
               const { _id, name, eventCount } = c;
-
               const Icon = getCategoryIconComponent(c);
               const color = getCategoryColor(i);
 
