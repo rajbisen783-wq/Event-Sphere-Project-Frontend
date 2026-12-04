@@ -1,17 +1,17 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-const favoriteSlice = createSlice({
-  name: "favorites",
+const filterSlice = createSlice({
+  name: "filters",
   initialState: {
     items: JSON.parse(localStorage.getItem("eventsphere-favorites")) || [],
   },
-  reducers: {
+  reducers: {    
     toggleFavorite(state, action) {
       const event = action.payload;
       const existingEvent = state.items.find(
         (e) => (e.id || e._id) === (event.id || event._id),
       );
-      if (existingEvent) {
+      if(existingEvent){
         // remove
         state.items = state.items.filter(
           (e) => (e.id || e._id) !== (event.id || event._id),
@@ -19,19 +19,20 @@ const favoriteSlice = createSlice({
       } else {
         state.items.push(event);
       }
-      localStorage.setItem
-      ("eventsphere-favorites", JSON.stringify(state.items),
-    );
+      localStorage.setItem(
+        "eventsphere-favorites",
+        JSON.stringify(state.items),
+      );
     },
-    removeFavorite(state) {},
-    clearFavorties(state) {
-      state.items = [];
-      localStorage.clear("eventsphere-favorites");
+   removeFavorite(state) {},
+   clearFavorties(state){
+    state.items = [];
+    localStorage.clear("eventsphere-favorites");      
     },
   },
 });
 
-export const { toggleFavorite, removeFavorite, clearFavorties } =
-  favoriteSlice.actions;
+export const {toggleFavorite, removeFavorite, clearFavorties } = 
+filterSlice.actions; 
 
-export default favoriteSlice.reducer; // connect with store
+export default filterSlice.reducer; // connect with store
