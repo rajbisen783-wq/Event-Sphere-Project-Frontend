@@ -1,9 +1,8 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router";
 
 export function useEventFilters() {
     const [searchParams, setSearchParams] = useSearchParams();
-
     const isPaidParam = searchParams.get("isPaid");
     const filters = useMemo(() => {
         return {
@@ -73,13 +72,15 @@ export function useEventFilters() {
             filters.isPaid !== "" ||
             filters.order !== "asc" ||
             filters.sort !== "startDate" ||
-            filters.format,
+            filters.format ||
+            filters.startDate ||
+            filters.endDate
         );
     }, [filters])
 
-    function resetFilters(){
-        setSearchParams(new URLSearchParams())
-    }
+    const resetFilters = useCallback(() => {
+        setSearchParams(new URLSearchParams());
+    }, [setSearchParams]);
 
     return {
         apiQueryString,
