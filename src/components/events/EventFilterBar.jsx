@@ -19,14 +19,7 @@ import {
   Search,
   X
 } from "lucide-react";
-import { 
-  memo,
-   useEffect,
-    useMemo,
-     useRef,
-     useState,
-
-     } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { DayPicker } from "react-day-picker";
 
 const CITIES = [
@@ -61,10 +54,15 @@ export const EventFilterBar = memo(() => {
   const datePickerRef = useRef(null);
 
   useEffect(() => {
-    if (filters.search !== searchVal && filters.search === "") {
-      searchVal("");
-    }
+    setSearchVal(filters.search);
   }, [filters.search]);
+
+  useEffect(() => {
+    setRange({
+      from: filters.startDate ? parseISO(filters.startDate) : null,
+      to: filters.endDate ? parseISO(filters.endDate) : null,
+    });
+  }, [filters.startDate, filters.endDate]);
 
   const isDebouncing = searchVal.trim() !== filters.search.trim();
 
