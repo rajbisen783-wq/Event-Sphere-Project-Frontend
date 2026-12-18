@@ -1,4 +1,6 @@
 import EventCard from "@/components/events/EventCard";
+import TicketPassCard from "@/components/events/TicketPassCard";
+import EditProfileForm from "@/components/profile/EditProfileForm";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import api from "@/lib/axios";
@@ -8,6 +10,7 @@ import {
   Bookmark,
   Building,
   Calendar,
+  Compass,
   Edit3,
   Mail,
   MapPin,
@@ -35,7 +38,7 @@ export default function ProfilePage() {
     hasMore: false,
   });
   const [registrations, setRegistrations] = useState([]);
-  const [tab, setTab] = useState("hosted"); // "hosted" | "bookmark" | "ticked" | "edit"
+  const [tab, setTab] = useState("hosted"); // "hosted" | "bookmark" | "ticket" | "edit"
 
   async function loadProfile() {
     setIsLoading(true);
@@ -43,7 +46,7 @@ export default function ProfilePage() {
       const { data } = await api.get("/api/dummy/auth/me");
       // console.log(data);
       setProfileData(data);
-    } catch (error) { }
+    } catch (error) {}
     setIsLoading(false);
   }
 
@@ -52,21 +55,21 @@ export default function ProfilePage() {
       const { data, pagination } = await api.get("/api/dummy/events");
       setEvents(data);
       setPagination(pagination);
-    } catch (error) { }
+    } catch (error) {}
   }
 
   async function getRegistrations() {
     try {
       const { data } = await api.get("/api/dummy/registrations/my");
       setRegistrations(data);
-    } catch (error) { }
+    } catch (error) {}
   }
 
   useEffect(() => {
     loadProfile();
     getEvents();
     getRegistrations();
-  }, [])
+  }, []);
 
   if (isLoading || !profileData) {
     return (
@@ -111,7 +114,7 @@ export default function ProfilePage() {
       Icon: Bookmark,
     },
     {
-      id: "Ticket",
+      id: "ticket",
       title: "Tickets & Passes",
       total: registrations.length,
       Icon: Ticket,
@@ -121,7 +124,7 @@ export default function ProfilePage() {
       title: "Edit Profile",
       Icon: Edit3,
     },
-  ]
+  ];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10 pb-28">
@@ -141,7 +144,7 @@ export default function ProfilePage() {
         <div className="px-6 sm:px-10 pb-8 pt-0 relative">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 -mt-16 sm:-mt-20">
             {/* Avatar & Identifiers */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-end gap-5">
+            <div className="flex flex-col lg:flex-row items-start lg:items-end gap-5">
               <div className="relative">
                 <img
                   src={avatar}
@@ -179,7 +182,7 @@ export default function ProfilePage() {
                     <MapPin className="w-3.5 h-3.5" /> {city}
                   </span>
                   <span className="flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5" /> Member since {" "}
+                    <Calendar className="w-3.5 h-3.5" /> Member since{" "}
                     {format(new Date(createdAt), "MMM yyyy")}
                   </span>
                 </div>
@@ -198,6 +201,7 @@ export default function ProfilePage() {
 
               <button
                 type="button"
+                onClick={() => setTab("edit")}
                 className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-[#E65100] text-white hover:bg-[#D84315] shadow-sm"
               >
                 <Edit3 className="w-3.5 h-3.5" />
@@ -221,7 +225,7 @@ export default function ProfilePage() {
                 <Phone className="w-3.5 h-3.5" />
                 <span>{phone}</span>
               </span>
-              <Badge size="md" varient={"amber"} className={"flex gap-1.5"}>
+              <Badge size="md" variant={"amber"} className={"flex gap-1.5"}>
                 <Star className="fill-amber-500 text-amber-500 w-3.5 h-3.5" />
                 <span>{organizerRating} Organizer Rating</span>
                 <span className="text-stone-400 font-normal">
@@ -289,12 +293,12 @@ export default function ProfilePage() {
       </section>
 
       {/* Tabs Navigation */}
-     <section className="space-y-6">
+      <section className="space-y-6">
         <div className="flex items-center gap-2 border-b border-[#EBE8DF] pb-2 overflow-x-auto no-scrollbar">
           {tabButtons.map(({ id, Icon, title, total }) => (
             <button
-            key={id}
               type="button"
+              key={id}
               onClick={() => setTab(id)}
               className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all flex items-center gap-2 cursor-pointer shrink-0 shadow-xs ${
                 id === tab
@@ -413,9 +417,52 @@ export default function ProfilePage() {
           </div>
         )}
 
-        {tab === "ticket" && <QRCode size={70} value="" viewBox={`0 0 256 256`} />}
+        {tab === "ticket" && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-bold text-stone-900">
+                  Active Passes & Reservations
+                </h3>
+                <p className="text-xs text-stone-500">
+                  Verified digital check-in passes for upcoming gatherings.
+                </p>
+              </div>
+              <Link to="/explore">
+                <Button variant="outline" size="sm" className="gap-2">
+                  <Compass className="w-4 h-4" />
+                  <span>Browse More Events</span>
+                </Button>
+              </Link>
+            </div>
 
-        {tab === "edit" && <h1>Edit</h1>}
+            {registrations.length > 0 ? (
+              registrations.map((ticket) => <TicketPassCard key={ticket._id || ticket.id} ticket={ticket}/>)
+            ) : (
+              <div className="bg-white rounded-3xl border border-[#EBE8DF] p-12 text-center max-w-lg mx-auto space-y-4 shadow-subtle">
+                <div className="w-14 h-14 bg-orange-50 text-[#E65100] rounded-2xl flex items-center justify-center mx-auto border border-orange-100">
+                  <Ticket className="w-7 h-7" />
+                </div>
+                <div className="space-y-1">
+                  <h4 className="font-bold text-base text-stone-900">
+                    No active event passes
+                  </h4>
+                  <p className="text-xs text-stone-500">
+                    You haven't registered for any upcoming conclaves yet.
+                    Explore our curated calendar!
+                  </p>
+                </div>
+                <Link to="/explore">
+                  <Button variant="primary" size="sm">
+                    Explore Gatherings
+                  </Button>
+                </Link>
+              </div>
+            )}
+          </div>
+        )}
+
+        {tab === "edit" && <EditProfileForm/>}
       </section>
     </div>
   );
